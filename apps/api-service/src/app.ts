@@ -118,11 +118,11 @@ export function startServer({ port, onionoo, relayMetrics, geo, hexagonResolutio
               const errors = validateHardwareInfo(body);
               if (errors.length > 0) return json(request, { errors }, 400);
 
-              const hardwareInfo = normalizeHardwareInfo(body as HardwareInfo);
-              if (new TextEncoder().encode(JSON.stringify(hardwareInfo)).byteLength > HARDWARE_INFO_LIMIT_BYTES) {
+              if (new TextEncoder().encode(JSON.stringify(body)).byteLength > HARDWARE_INFO_LIMIT_BYTES) {
                 return errorPage(413, 'Payload Too Large', { cors: false });
               }
 
+              const hardwareInfo = normalizeHardwareInfo(body as HardwareInfo);
               const { relays } = await onionoo.details();
               if (!relays.some((relay) => relay.fingerprint === hardwareInfo.fingerprint)) {
                 const error: FieldError = { type: 'field', value: hardwareInfo.fingerprint, msg: 'fingerprint is not a relay listed by Onionoo', path: 'fingerprint', location: 'body' };

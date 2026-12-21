@@ -114,6 +114,10 @@ export function validateHardwareInfo(body: unknown): FieldError[] {
   if (!hasAtecSerial(serNums)) {
     errors.push({ type: 'field', value: serNums, msg: 'serNums should include an ATEC serial', path: 'serNums', location: 'body' });
   }
+  const fingerprint = valueAt(body, ['fingerprint']);
+  if (fingerprint != null && typeof fingerprint !== 'string' && !errors.some(({ path }) => path === 'fingerprint')) {
+    errors.push({ type: 'field', value: fingerprint, msg: 'fingerprint must be a 40 character hexadecimal string', path: 'fingerprint', location: 'body' });
+  }
   return errors;
 }
 

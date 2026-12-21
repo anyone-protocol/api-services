@@ -358,6 +358,14 @@ describe('POST /hardware', () => {
     expect(upstreams.requests.filter(({ method }) => method === 'PUT')).toHaveLength(0);
   });
 
+  it('answers 400 for a fingerprint that is not text and does not call Onionoo', async () => {
+    const response = await post('/hardware', JSON.stringify({ ...hardwareInfo, fingerprint: ['A'.repeat(40)] }));
+
+    expect(response.status).toBe(400);
+    expect(((await response.json()) as { errors: { path: string }[] }).errors.map(({ path }) => path)).toEqual(['fingerprint']);
+    expect(upstreams.requests).toHaveLength(0);
+  });
+
   it('answers 413 for hardware info over 8 KiB and does not call Onionoo', async () => {
     const response = await post('/hardware', JSON.stringify({ ...hardwareInfo, build: 'x'.repeat(8 * 1024) }));
 
