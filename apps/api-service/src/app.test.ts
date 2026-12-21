@@ -348,14 +348,11 @@ describe('POST /hardware', () => {
     expect(upstreams.requestsTo(`/hardware/${'A'.repeat(40)}`)).toMatchObject([{ method: 'PUT', body: JSON.stringify(hardwareInfo) }]);
   });
 
-  it('answers 400 for a fingerprint Onionoo does not list and does not put it', async () => {
+  it('puts hardware info for a relay Onionoo does not list yet', async () => {
     const response = await post('/hardware', JSON.stringify({ ...hardwareInfo, fingerprint: 'f'.repeat(40) }));
 
-    expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({
-      errors: [{ type: 'field', value: 'F'.repeat(40), msg: 'fingerprint is not a relay listed by Onionoo', path: 'fingerprint', location: 'body' }],
-    });
-    expect(upstreams.requests.filter(({ method }) => method === 'PUT')).toHaveLength(0);
+    expect(response.status).toBe(200);
+    expect(upstreams.requestsTo(`/hardware/${'F'.repeat(40)}`)).toMatchObject([{ method: 'PUT' }]);
   });
 
   it('answers 400 for a fingerprint that is not text and does not call Onionoo', async () => {
