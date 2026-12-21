@@ -20,6 +20,8 @@ export interface FieldError {
   location: 'body';
 }
 
+export const HARDWARE_INFO_LIMIT_BYTES = 8 * 1024;
+
 type Check = [test: (text: string) => boolean, message: string];
 
 const FINGERPRINT = /^[a-fA-F0-9]{40}$/;
@@ -113,4 +115,8 @@ export function validateHardwareInfo(body: unknown): FieldError[] {
     errors.push({ type: 'field', value: serNums, msg: 'serNums should include an ATEC serial', path: 'serNums', location: 'body' });
   }
   return errors;
+}
+
+export function normalizeHardwareInfo(hardwareInfo: HardwareInfo): HardwareInfo {
+  return { ...hardwareInfo, fingerprint: hardwareInfo.fingerprint.toUpperCase() };
 }
