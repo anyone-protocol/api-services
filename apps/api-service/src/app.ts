@@ -2,7 +2,7 @@ import type { GeoIpClient } from '@anyone-protocol/geo-ip-client';
 import { type CheckResult, createHealthReporter, healthResponse, type Logger } from '@anyone-protocol/service-kit';
 import type { BunRequest } from 'bun';
 import { errorPage, html, json, notFound, preflight, readJsonBody, relayedText } from './express-compat';
-import { type FieldError, HARDWARE_INFO_LIMIT_BYTES, type HardwareInfo, normalizeHardwareInfo, validateHardwareInfo } from './hardware';
+import { HARDWARE_INFO_LIMIT_BYTES, type HardwareInfo, normalizeHardwareInfo, validateHardwareInfo } from './hardware';
 import type { Onionoo, Relay } from './onionoo';
 import type { OperatorRegistry } from './operator-registry';
 import { fingerprintMap, GeolocationUnavailable, relayMap } from './relay-maps';
@@ -122,14 +122,7 @@ export function startServer({ port, onionoo, relayMetrics, geo, hexagonResolutio
                 return errorPage(413, 'Payload Too Large', { cors: false });
               }
 
-              const hardwareInfo = normalizeHardwareInfo(body as HardwareInfo);
-              const { relays } = await onionoo.details();
-              if (!relays.some((relay) => relay.fingerprint === hardwareInfo.fingerprint)) {
-                const error: FieldError = { type: 'field', value: hardwareInfo.fingerprint, msg: 'fingerprint is not a relay listed by Onionoo', path: 'fingerprint', location: 'body' };
-                return json(request, { errors: [error] }, 400);
-              }
-
-              return relayedText(request, await onionoo.updateHardwareInfo(hardwareInfo));
+              return relayedText(request, await onionoo.updateHardwareInfo(normalizeHardwareInfo(body as HardwareInfo)));
             }),
           },
         }
