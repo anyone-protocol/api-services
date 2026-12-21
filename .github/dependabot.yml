@@ -4,6 +4,7 @@ updates:
     directories:
       - /apps/api-service
       - /apps/geo-ip-service
+      - /apps/hyperbeam-gateway
     schedule:
       interval: weekly
     ignore:
