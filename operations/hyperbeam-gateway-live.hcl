@@ -1,7 +1,7 @@
 variable "commit_sha" {
   type        = string
   description = "Commit whose hyperbeam-gateway image to run"
-  default     = "8a4c00939b3438b262f70ae44f7122166fb6152c"
+  default     = "361c1c928a541fb9d838dacfd167068cdf1d452a"
 }
 
 job "hyperbeam-gateway-live" {
@@ -93,6 +93,11 @@ job "hyperbeam-gateway-live" {
       env {
         MESSAGE_STORE_PATH = "/data/messages.sqlite"
         LOG_LEVEL          = "info"
+        ADMIN_SIGNERS      = "0x38121cf84d897EF1ebE0d1804Ebf502f1E8D2Be0"
+        ADMIN_ACTIONS = join(",", [
+          "operator-registry:Add-Verified-Hardware",
+          "operator-registry:Remove-Verified-Hardware",
+        ])
       }
 
       consul {}
