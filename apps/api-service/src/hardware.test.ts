@@ -56,6 +56,15 @@ describe('validateHardwareInfo', () => {
     ]);
   });
 
+  it('refuses a fingerprint that is not text, once', () => {
+    const fingerprint = ['A'.repeat(40)];
+
+    expect(validateHardwareInfo({ fingerprint }).filter(({ path }) => path === 'fingerprint')).toEqual([
+      { type: 'field', value: fingerprint, msg: 'fingerprint must be a 40 character hexadecimal string', path: 'fingerprint', location: 'body' },
+    ]);
+    expect(validateHardwareInfo({ fingerprint: { a: 'A'.repeat(40) } }).filter(({ path }) => path === 'fingerprint')).toHaveLength(1);
+  });
+
   it('accepts an ATEC serial next to other serial numbers', () => {
     const serNums = [{ type: 'DEVICE', number: '1' }, { type: 'ATEC', number: '2' }];
 
