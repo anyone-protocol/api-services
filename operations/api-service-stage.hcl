@@ -1,7 +1,7 @@
 variable "commit_sha" {
   type        = string
   description = "Commit whose api-service image to run"
-  default     = "e0a9a9640d1cdf798f59f83b843487bc216f27bc"
+  default     = "a1fe4a54b77e0ba88c701f66811e60f794f16a17"
 }
 
 job "api-service-stage" {

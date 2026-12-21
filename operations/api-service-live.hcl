@@ -1,7 +1,7 @@
 variable "commit_sha" {
   type        = string
   description = "Commit whose api-service image to run"
-  default     = "e0a9a9640d1cdf798f59f83b843487bc216f27bc"
+  default     = "a1fe4a54b77e0ba88c701f66811e60f794f16a17"
 }
 
 job "api-service-live" {
@@ -47,7 +47,15 @@ job "api-service-live" {
         "traefik-ec.http.routers.api-live.tls.certresolver=anyoneresolver",
         "traefik-ec.http.routers.api-live.middlewares=api-live-ratelimit",
         "traefik-ec.http.middlewares.api-live-ratelimit.ratelimit.average=1000",
-        "traefik-ec.http.middlewares.api-live-ratelimit.ratelimit.burst=10"
+        "traefik-ec.http.middlewares.api-live-ratelimit.ratelimit.burst=10",
+        "traefik-ec.http.routers.api-live-hardware.rule=Host(`api.ec.anyone.tech`) && Method(`POST`) && (Path(`/hardware`) || Path(`/hardware/`))",
+        "traefik-ec.http.routers.api-live-hardware.entrypoints=https",
+        "traefik-ec.http.routers.api-live-hardware.tls=true",
+        "traefik-ec.http.routers.api-live-hardware.tls.certresolver=anyoneresolver",
+        "traefik-ec.http.routers.api-live-hardware.middlewares=api-live-hardware-ratelimit",
+        "traefik-ec.http.middlewares.api-live-hardware-ratelimit.ratelimit.average=10",
+        "traefik-ec.http.middlewares.api-live-hardware-ratelimit.ratelimit.period=1m",
+        "traefik-ec.http.middlewares.api-live-hardware-ratelimit.ratelimit.burst=20"
       ]
 
       check {
@@ -74,13 +82,14 @@ job "api-service-live" {
       }
 
       env {
-        ONIONOO_PROTOCOL   = "http://"
-        CLUSTER            = "local"
-        ENV                = "main"
-        JOB                = "consulagentonionoo"
-        HEXAGON_RESOLUTION = "4"
-        DB_NAME            = "uns_indexer"
-        LOG_LEVEL          = "info"
+        ONIONOO_PROTOCOL          = "http://"
+        CLUSTER                   = "local"
+        ENV                       = "main"
+        JOB                       = "consulagentonionoo"
+        HEXAGON_RESOLUTION        = "4"
+        DB_NAME                   = "uns_indexer"
+        LOG_LEVEL                 = "info"
+        HARDWARE_ENDPOINT_ENABLED = "true"
       }
 
       consul {}
